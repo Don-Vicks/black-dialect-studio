@@ -1,112 +1,131 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import React from 'react';
+import { StyleSheet, ScrollView, View, TouchableOpacity, Dimensions } from 'react-native';
+import Animated, { FadeInRight } from 'react-native-reanimated';
+import { BlurView } from 'expo-blur';
 
-import { Collapsible } from '@/components/ui/collapsible';
-import { ExternalLink } from '@/components/external-link';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Fonts } from '@/constants/theme';
+import { Colors } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
+import { DIALECTS } from '@/constants/dialects';
 
-export default function TabTwoScreen() {
+const { width } = Dimensions.get('window');
+
+export default function LibraryScreen() {
+  const colorScheme = useColorScheme();
+  const theme = Colors[colorScheme ?? 'dark'];
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#D0D0D0', dark: '#353636' }}
-      headerImage={
-        <IconSymbol
-          size={310}
-          color="#808080"
-          name="chevron.left.forwardslash.chevron.right"
-          style={styles.headerImage}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText
-          type="title"
-          style={{
-            fontFamily: Fonts.rounded,
-          }}>
-          Explore
-        </ThemedText>
-      </ThemedView>
-      <ThemedText>This app includes example code to help you get started.</ThemedText>
-      <Collapsible title="File-based routing">
-        <ThemedText>
-          This app has two screens:{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/explore.tsx</ThemedText>
-        </ThemedText>
-        <ThemedText>
-          The layout file in <ThemedText type="defaultSemiBold">app/(tabs)/_layout.tsx</ThemedText>{' '}
-          sets up the tab navigator.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/router/introduction">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Android, iOS, and web support">
-        <ThemedText>
-          You can open this project on Android, iOS, and the web. To open the web version, press{' '}
-          <ThemedText type="defaultSemiBold">w</ThemedText> in the terminal running this project.
-        </ThemedText>
-      </Collapsible>
-      <Collapsible title="Images">
-        <ThemedText>
-          For static images, you can use the <ThemedText type="defaultSemiBold">@2x</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">@3x</ThemedText> suffixes to provide files for
-          different screen densities
-        </ThemedText>
-        <Image
-          source={require('@/assets/images/react-logo.png')}
-          style={{ width: 100, height: 100, alignSelf: 'center' }}
-        />
-        <ExternalLink href="https://reactnative.dev/docs/images">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Light and dark mode components">
-        <ThemedText>
-          This template has light and dark mode support. The{' '}
-          <ThemedText type="defaultSemiBold">useColorScheme()</ThemedText> hook lets you inspect
-          what the user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Animations">
-        <ThemedText>
-          This template includes an example of an animated component. The{' '}
-          <ThemedText type="defaultSemiBold">components/HelloWave.tsx</ThemedText> component uses
-          the powerful{' '}
-          <ThemedText type="defaultSemiBold" style={{ fontFamily: Fonts.mono }}>
-            react-native-reanimated
-          </ThemedText>{' '}
-          library to create a waving hand animation.
-        </ThemedText>
-        {Platform.select({
-          ios: (
-            <ThemedText>
-              The <ThemedText type="defaultSemiBold">components/ParallaxScrollView.tsx</ThemedText>{' '}
-              component provides a parallax effect for the header image.
-            </ThemedText>
-          ),
-        })}
-      </Collapsible>
-    </ParallaxScrollView>
+    <ScrollView style={[styles.container, { backgroundColor: theme.background }]}>
+      <View style={styles.header}>
+        <ThemedText type="title" style={styles.title}>Dialect Library</ThemedText>
+        <ThemedText style={styles.subtitle}>A curated collection of global Black expressions.</ThemedText>
+      </View>
+
+      <View style={styles.list}>
+        {DIALECTS.map((dialect, index) => (
+          <Animated.View 
+            key={dialect.id} 
+            entering={FadeInRight.delay(200 * index)}
+            style={styles.cardWrapper}
+          >
+            <TouchableOpacity activeOpacity={0.9}>
+              <BlurView intensity={10} tint="dark" style={styles.card}>
+                <ThemedView style={[styles.accentBar, { backgroundColor: theme.tint }]} />
+                <View style={styles.cardContent}>
+                  <ThemedText style={styles.region}>{dialect.region}</ThemedText>
+                  <ThemedText style={styles.dialectName}>{dialect.name}</ThemedText>
+                  <ThemedText style={styles.description}>{dialect.description}</ThemedText>
+                  
+                  <View style={styles.exampleContainer}>
+                    <ThemedText style={styles.exampleLabel}>Sample:</ThemedText>
+                    <ThemedText style={styles.exampleText}>"{dialect.examples[0].dialect}"</ThemedText>
+                  </View>
+                </View>
+              </BlurView>
+            </TouchableOpacity>
+          </Animated.View>
+        ))}
+      </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  headerImage: {
-    color: '#808080',
-    bottom: -90,
-    left: -35,
-    position: 'absolute',
+  container: {
+    flex: 1,
   },
-  titleContainer: {
+  header: {
+    paddingTop: 80,
+    paddingHorizontal: 24,
+    paddingBottom: 24,
+  },
+  title: {
+    fontSize: 36,
+    fontWeight: '900',
+    color: '#D4AF37',
+  },
+  subtitle: {
+    fontSize: 16,
+    opacity: 0.6,
+    marginTop: 4,
+  },
+  list: {
+    padding: 20,
+    gap: 20,
+    paddingBottom: 100,
+  },
+  cardWrapper: {
+    width: '100%',
+  },
+  card: {
+    borderRadius: 24,
+    overflow: 'hidden',
+    backgroundColor: 'rgba(255,255,255,0.03)',
+    borderWidth: 1,
+    borderColor: 'rgba(212, 175, 55, 0.1)',
     flexDirection: 'row',
-    gap: 8,
+  },
+  accentBar: {
+    width: 6,
+    height: '100%',
+  },
+  cardContent: {
+    padding: 24,
+    flex: 1,
+  },
+  region: {
+    fontSize: 12,
+    textTransform: 'uppercase',
+    letterSpacing: 2,
+    color: '#D4AF37',
+    marginBottom: 4,
+  },
+  dialectName: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    marginBottom: 12,
+  },
+  description: {
+    fontSize: 14,
+    lineHeight: 20,
+    opacity: 0.7,
+    marginBottom: 20,
+  },
+  exampleContainer: {
+    backgroundColor: 'rgba(0,0,0,0.3)',
+    padding: 16,
+    borderRadius: 16,
+  },
+  exampleLabel: {
+    fontSize: 10,
+    textTransform: 'uppercase',
+    opacity: 0.4,
+    marginBottom: 4,
+  },
+  exampleText: {
+    fontSize: 16,
+    fontStyle: 'italic',
+    fontWeight: '500',
   },
 });
